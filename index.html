@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Morning Burn" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Morning Burn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface2: #1a1a26;
+      --border: #ffffff12;
+      --accent: #ff5c1a;
+      --accent2: #ff9500;
+      --green: #30d158;
+      --purple: #bf5af2;
+      --blue: #0a84ff;
+      --text: #f0f0f0;
+      --muted: #666680;
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      overscroll-behavior: none;
+    }
+
+    #app {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── GRAIN OVERLAY ── */
+    #app::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.4;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      padding: env(safe-area-inset-top, 16px) 20px 0;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .app-title {
+      font-family: var(--font-display);
+      font-size: 38px;
+      letter-spacing: 1px;
+      line-height: 1;
+      background: linear-gradient(135deg, #ff5c1a, #ff9500);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .phase-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 0 20px 14px;
+      background: var(--bg);
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ── SCROLL CONTENT ── */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 16px 100px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ── DAY HERO ── */
+    .day-hero {
+      margin: 0 -16px 16px;
+      padding: 20px 20px 16px;
+      background: linear-gradient(160deg, #ff5c1a22 0%, #ff950010 60%, transparent 100%);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .day-hero::after {
+      content: attr(data-day-num);
+      font-family: var(--font-display);
+      font-size: 120px;
+      position: absolute;
+      right: -10px;
+      top: -20px;
+      opacity: 0.05;
+      color: var(--accent);
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .day-label {
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .day-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+    }
+
+    .day-meta {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .day-chip {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface2);
+      border-radius: 20px;
+      padding: 4px 10px;
+    }
+
+    .progress-bar-wrap {
+      margin-top: 14px;
+      background: var(--surface2);
+      border-radius: 4px;
+      height: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 4px;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    }
+
+    .progress-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* ── DAY SELECTOR ── */
+    .day-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0 14px;
+      scrollbar-width: none;
+    }
+
+    .day-scroll::-webkit-scrollbar { display: none; }
+
+    .day-btn {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      transition: all 0.2s;
+    }
+
+    .day-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .day-btn.rest {
+      border-style: dashed;
+    }
+
+    .day-btn-num {
+      font-size: 16px;
+      font-family: var(--font-display);
+      line-height: 1;
+    }
+
+    /* ── EXERCISE CARDS ── */
+    .ex-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ex-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .ex-card.done {
+      background: #30d15810;
+      border-color: #30d15840;
+    }
+
+    .ex-card.expanded {
+      border-color: var(--accent);
+    }
+
+    .ex-row {
+      display: flex;
+      align-items: center;
+      padding: 14px 14px;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .check-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: all 0.25s cubic-bezier(.4,0,.2,1);
+      color: #fff;
+    }
+
+    .check-btn.checked {
+      background: var(--green);
+      border-color: var(--green);
+      transform: scale(1.1);
+    }
+
+    .ex-info { flex: 1; min-width: 0; }
+
+    .ex-name {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.2s;
+    }
+
+    .ex-name.done { opacity: 0.35; text-decoration: line-through; }
+
+    .ex-muscle {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ex-sets {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .ex-sets-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: var(--font-display);
+      letter-spacing: 0.5px;
+    }
+
+    .ex-rest {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ex-chevron {
+      color: var(--muted);
+      font-size: 10px;
+      margin-left: 4px;
+      transition: transform 0.2s;
+    }
+
+    .ex-chevron.open { transform: rotate(180deg); }
+
+    .ex-desc {
+      padding: 0 14px 14px 56px;
+      font-size: 13px;
+      color: #aaa;
+      line-height: 1.6;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .ex-desc.show { display: block; padding-top: 12px; }
+
+    /* ── BOTTOM BANNER ── */
+    .bottom-banner {
+      margin-top: 12px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border-radius: 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ── PROGRESS TAB ── */
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .stat-title {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .stat-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .input-wrap label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .input-wrap input:focus { outline: none; border-color: var(--accent); }
+
+    .goal-bar-wrap {
+      margin-bottom: 16px;
+    }
+
+    .goal-bar-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .goal-bar-label { font-size: 13px; font-weight: 700; }
+    .goal-bar-pct { font-size: 13px; font-weight: 700; color: var(--accent); }
+
+    .goal-bar-track {
+      background: var(--surface2);
+      border-radius: 6px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+
+    .goal-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.6s cubic-bezier(.4,0,.2,1);
+    }
+
+    .goal-bar-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .on-track {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .on-track.good { background: #30d15818; color: var(--green); }
+    .on-track.behind { background: #ff375f18; color: #ff375f; }
+
+    .when-card {
+      background: #0a84ff12;
+      border: 1px solid #0a84ff30;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .when-card-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--blue);
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .when-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .when-row:last-child { border-bottom: none; }
+    .when-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── ROADMAP TAB ── */
+    .phase-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phase-card.active-phase {
+      border-color: var(--accent);
+    }
+
+    .phase-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+    }
+
+    .phase-weeks {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .phase-name {
+      font-family: var(--font-display);
+      font-size: 22px;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .phase-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .phase-target { font-size: 11px; font-weight: 700; margin-top: 8px; }
+
+    .you-are-here {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+    }
+
+    /* ── BOTTOM NAV ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 10px 20px calc(env(safe-area-inset-bottom, 0px) + 10px);
+      display: flex;
+      justify-content: space-around;
+      z-index: 20;
+      backdrop-filter: blur(20px);
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 0;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-btn.active { color: var(--accent); }
+    .nav-icon { font-size: 20px; line-height: 1; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .content { animation: fadeUp 0.3s ease; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="app-title">MORNING<br>BURN</div>
+      <div class="phase-badge" id="phase-badge">Phase 1 · Week 1</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('workout')">💪 Workout</button>
+      <button class="tab" onclick="switchTab('progress')">📊 Progress</button>
+      <button class="tab" onclick="switchTab('roadmap')">🗺 Roadmap</button>
+    </div>
+  </div>
+
+  <!-- WORKOUT TAB -->
+  <div id="tab-workout" class="content">
+    <div class="day-hero" id="day-hero" data-day-num="1">
+      <div class="day-label" id="day-label">Phase 1 · Foundation</div>
+      <div class="day-title" id="day-title">Day 1: Full Body Activate</div>
+      <div class="day-meta">
+        <span class="day-chip" id="day-focus">Strength + Burn</span>
+        <span class="day-chip" id="day-duration">17 min</span>
+        <span class="day-chip">😴 Quiet Mode</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="progress-label" id="progress-label">0 of 6 exercises done</div>
+    </div>
+
+    <div class="day-scroll" id="day-scroll"></div>
+    <div class="ex-list" id="ex-list"></div>
+    <div class="bottom-banner" id="bottom-banner">😴 Quiet mode — no jumping, no stomping, all gains.</div>
+  </div>
+
+  <!-- PROGRESS TAB -->
+  <div id="tab-progress" class="content" style="display:none; padding-top:16px;">
+    <div class="stat-card">
+      <div class="stat-title">Update Your Stats</div>
+      <div class="stat-inputs">
+        <div class="input-wrap">
+          <label>Weight (lbs)</label>
+          <input type="number" id="inp-weight" value="220" oninput="updateProgress()" />
+        </div>
+        <div class="input-wrap">
+          <label>Body Fat %</label>
+          <input type="number" id="inp-bf" value="22" oninput="updateProgress()" />
+        </div>
+      </div>
+      <div class="stat-inputs">
+        <div class="input-wrap">
+          <label>Current Week #</label>
+          <input type="number" id="inp-week" value="1" min="1" max="30" oninput="updateProgress()" />
+        </div>
+        <div class="on-track good" id="on-track-badge">✓ On Pace This Week</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-title">Goal Progress</div>
+      <div id="goal-bars"></div>
+    </div>
+
+    <div class="when-card">
+      <div class="when-card-title">WHEN TO GET A NEW ROUTINE</div>
+      <div class="when-row"><div class="when-dot" style="background:#ff5c1a"></div><span><strong>After Week 4</strong> — Ask Claude for Phase 2</span></div>
+      <div class="when-row"><div class="when-dot" style="background:#9c6af2"></div><span><strong>After Week 8</strong> — Ask Claude for Phase 3</span></div>
+      <div class="when-row"><div class="when-dot" style="background:#0a84ff"></div><span><strong>After Week 12</strong> — Ask Claude for Phase 4</span></div>
+      <div class="when-row"><div class="when-dot" style="background:#ff375f"></div><span><strong>After Week 16</strong> — Ask Claude for Phase 5</span></div>
+      <div class="when-row"><div class="when-dot" style="background:#30d158"></div><span><strong>Week 25–30</strong> — Goal achieved 🏆</span></div>
+    </div>
+  </div>
+
+  <!-- ROADMAP TAB -->
+  <div id="tab-roadmap" class="content" style="display:none; padding-top:16px;">
+    <div style="font-size:13px; color:var(--muted); margin-bottom:14px;">Your 30-week journey · 220→190 lbs · 22%→12% body fat</div>
+    <div id="roadmap-cards"></div>
+    <div class="stat-card" style="margin-top:4px;">
+      <div class="stat-title">Tips for Success</div>
+      <div style="font-size:13px; color:var(--muted); line-height:1.8;">
+        ⚖️ Weigh yourself same time each morning<br>
+        🥗 Aim for a 300–500 calorie deficit daily<br>
+        💧 Drink water before each session<br>
+        😴 7–8 hrs sleep accelerates fat burn<br>
+        📅 Return every 4 weeks for your next phase
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('workout')"><span class="nav-icon">💪</span>Workout</button>
+    <button class="nav-btn" onclick="switchTab('progress')"><span class="nav-icon">📊</span>Progress</button>
+    <button class="nav-btn" onclick="switchTab('roadmap')"><span class="nav-icon">🗺</span>Roadmap</button>
+  </nav>
+</div>
+
+<script>
+const PLAN = [
+  {
+    day:"Day 1", label:"Full Body Activate", focus:"Strength + Burn", duration:"17 min", num:"1",
+    exercises:[
+      {name:"Slow Bodyweight Squats",sets:3,reps:"15 reps",rest:"20 sec",muscles:"Quads / Glutes",desc:"Feet hip-width apart, lower slowly for 3 counts, pause at bottom, drive back up. Controlled, no noise."},
+      {name:"Push-Ups",sets:3,reps:"12 reps",rest:"20 sec",muscles:"Chest / Triceps",desc:"Hands shoulder-width, lower chest slowly, push back up. Drop to knees if needed."},
+      {name:"Glute Bridges",sets:3,reps:"15 reps",rest:"15 sec",muscles:"Glutes / Hamstrings",desc:"Lie on back, knees bent, drive hips up squeezing glutes, hold 1 sec, lower slowly."},
+      {name:"Plank Hold",sets:3,reps:"30 sec",rest:"15 sec",muscles:"Core",desc:"Forearms on floor, body straight from head to heels. Breathe steadily, no sagging hips."},
+      {name:"Standing March (slow)",sets:3,reps:"30 sec",rest:"10 sec",muscles:"Cardio / Core",desc:"Lift knees to hip height slowly and quietly. Controlled pace — think deliberate, not fast."},
+      {name:"Dead Bug",sets:3,reps:"10 reps",rest:"15 sec",muscles:"Deep Core",desc:"Lie on back, arms up, knees at 90°. Lower opposite arm/leg slowly without touching floor, return."}
+    ]
+  },
+  {
+    day:"Day 2", label:"Core & Abs", focus:"Silent Abs", duration:"15 min", num:"2",
+    exercises:[
+      {name:"Crunches",sets:3,reps:"20 reps",rest:"15 sec",muscles:"Abs",desc:"Lie on back, knees bent, hands behind head, curl shoulders off floor using abs only."},
+      {name:"Leg Raises",sets:3,reps:"15 reps",rest:"15 sec",muscles:"Lower Abs",desc:"Flat on back, legs straight, raise to 90°, lower slowly without touching the floor."},
+      {name:"Bicycle Crunches",sets:3,reps:"20 reps",rest:"15 sec",muscles:"Obliques",desc:"Alternate elbow to opposite knee in slow controlled cycling motion. Don't rush."},
+      {name:"Side Plank",sets:2,reps:"25 sec / side",rest:"15 sec",muscles:"Obliques",desc:"Lie on side, support on forearm, body in a straight diagonal line. Switch sides."},
+      {name:"Superman Hold",sets:3,reps:"20 sec",rest:"15 sec",muscles:"Lower Back / Glutes",desc:"Face down, raise arms and legs off floor simultaneously. Squeeze and hold. No bouncing."},
+      {name:"Plank to Downward Dog",sets:3,reps:"8 reps",rest:"15 sec",muscles:"Core / Shoulders",desc:"From forearm plank, push to high plank, pike hips up to downward dog, slowly return."}
+    ]
+  },
+  {
+    day:"Day 3", label:"Active Recovery", focus:"Stretch & Breathe", duration:"15 min", num:"3",
+    exercises:[
+      {name:"Cat-Cow Stretch",sets:1,reps:"10 slow reps",rest:"—",muscles:"Spine",desc:"On hands and knees, arch back up (cat), then dip down (cow). Slow and controlled."},
+      {name:"Child's Pose",sets:1,reps:"45 sec",rest:"—",muscles:"Back / Hips",desc:"Kneel, sit back on heels, extend arms forward, forehead to floor. Deep breaths."},
+      {name:"Hip Flexor Stretch",sets:1,reps:"30 sec / side",rest:"—",muscles:"Hips",desc:"Kneel on one knee, push hips forward gently until you feel a stretch in the front hip."},
+      {name:"Seated Hamstring Stretch",sets:1,reps:"30 sec / leg",rest:"—",muscles:"Hamstrings",desc:"One leg extended, reach toward toes keeping back flat."},
+      {name:"Pigeon Pose",sets:1,reps:"30 sec / side",rest:"—",muscles:"Hips / Glutes",desc:"From all fours, bring one knee forward behind wrist, extend other leg back, fold forward."},
+      {name:"Deep Breathing",sets:1,reps:"5 min",rest:"—",muscles:"Recovery",desc:"Sit upright, breathe in for 4 counts, hold 2, out for 6. Activates fat metabolism."}
+    ]
+  },
+  {
+    day:"Day 4", label:"Lower Body", focus:"Legs & Glutes", duration:"18 min", num:"4",
+    exercises:[
+      {name:"Reverse Lunges",sets:3,reps:"12 / leg",rest:"20 sec",muscles:"Quads / Glutes",desc:"Step one foot back, lower back knee toward floor slowly, push off front foot to return."},
+      {name:"Sumo Squats",sets:3,reps:"15 reps",rest:"20 sec",muscles:"Inner Thighs / Glutes",desc:"Wide stance, toes out, squat deeply keeping chest tall. Squeeze glutes at top."},
+      {name:"Donkey Kicks",sets:3,reps:"15 / leg",rest:"15 sec",muscles:"Glutes",desc:"On hands and knees, kick one leg back/up with knee bent, squeeze glute at top. Controlled."},
+      {name:"Wall Sit",sets:3,reps:"35 sec",rest:"20 sec",muscles:"Quads",desc:"Back flat on wall, slide down to thighs parallel to floor, hold. Breathe steadily."},
+      {name:"Single-Leg Glute Bridge",sets:3,reps:"12 / leg",rest:"15 sec",muscles:"Glutes / Hamstrings",desc:"Lie on back, one leg extended, drive hips up using the planted foot. Hold 1 sec at top."},
+      {name:"Calf Raises",sets:3,reps:"20 reps",rest:"15 sec",muscles:"Calves",desc:"Feet hip-width, slowly rise onto toes, hold 1 sec, lower down. Do near wall for balance."}
+    ]
+  },
+  {
+    day:"Day 5", label:"Upper Body", focus:"Push & Pull", duration:"17 min", num:"5",
+    exercises:[
+      {name:"Wide Push-Ups",sets:3,reps:"12 reps",rest:"20 sec",muscles:"Chest / Shoulders",desc:"Hands wider than shoulder-width. Lower slowly for 3 counts, push back up."},
+      {name:"Diamond Push-Ups",sets:3,reps:"10 reps",rest:"20 sec",muscles:"Triceps",desc:"Index fingers and thumbs form a diamond. Lower chest to hands, press back up."},
+      {name:"Pike Push-Ups",sets:3,reps:"10 reps",rest:"20 sec",muscles:"Shoulders",desc:"Start in downward dog, bend elbows to lower head toward floor, press back up."},
+      {name:"Tricep Dips (Chair)",sets:3,reps:"12 reps",rest:"20 sec",muscles:"Triceps",desc:"Hands on chair edge behind you, lower body bending elbows to 90°, press back up."},
+      {name:"Superman Hold",sets:3,reps:"20 sec",rest:"15 sec",muscles:"Upper Back",desc:"Face down, raise both arms and legs off floor, squeeze and hold. Lower slowly."},
+      {name:"Inchworm",sets:3,reps:"8 reps",rest:"15 sec",muscles:"Full Body",desc:"Hinge at hips, walk hands out to plank, walk feet forward to hands, stand. Repeat."}
+    ]
+  },
+  {
+    day:"Day 6", label:"Slow Burn", focus:"Low-Impact Fat Burn", duration:"20 min", num:"6",
+    exercises:[
+      {name:"Squat to Standing Reach",sets:4,reps:"15 reps",rest:"15 sec",muscles:"Full Body",desc:"Squat down, then stand and reach both arms overhead slowly. Controlled throughout."},
+      {name:"Slow Mountain Climbers",sets:4,reps:"20 reps",rest:"15 sec",muscles:"Core / Cardio",desc:"High plank, drive each knee to chest slowly and with control. No bouncing."},
+      {name:"Push-Up to T-Rotation",sets:3,reps:"8 reps",rest:"20 sec",muscles:"Chest / Core",desc:"Push-up, then rotate open raising one arm to ceiling (T-shape), alternate sides."},
+      {name:"Bear Crawl Hold",sets:3,reps:"30 sec",rest:"20 sec",muscles:"Shoulders / Core",desc:"On hands and knees, lift knees 1 inch off floor. Hold this position. Core on fire."},
+      {name:"Plank Shoulder Taps",sets:3,reps:"20 taps",rest:"15 sec",muscles:"Core / Shoulders",desc:"High plank, tap one hand to opposite shoulder, keeping hips square and still. Alternate."},
+      {name:"Slow Reverse Lunges",sets:3,reps:"10 / leg",rest:"20 sec",muscles:"Legs",desc:"Step back slowly, lower with control, pause 1 sec at bottom, drive back up."}
+    ]
+  },
+  {
+    day:"Day 7", label:"Rest Day", focus:"Rest & Recharge", duration:"—", num:"7",
+    exercises:[
+      {name:"Full Rest",sets:null,reps:"All day",rest:"—",muscles:"Whole Body",desc:"Fat is burned during recovery too. Eat clean, hydrate well, and let your muscles repair. You earned it."}
+    ]
+  }
+];
+
+const ROADMAP = [
+  {weeks:"Weeks 1–4",name:"Phase 1: Foundation",desc:"Build the habit. Low-impact form mastery. First 4–6 lbs.",target:"~214–216 lbs",color:"#ff5c1a",maxWeek:4},
+  {weeks:"Weeks 5–8",name:"Phase 2: Progression",desc:"More reps, harder variations. Metabolism climbing.",target:"~208–212 lbs",color:"#9c6af2",maxWeek:8},
+  {weeks:"Weeks 9–12",name:"Phase 3: Intensity",desc:"Advanced moves, longer sets. Body visibly changing.",target:"~202–206 lbs",color:"#0a84ff",maxWeek:12},
+  {weeks:"Weeks 13–16",name:"Phase 4: Shred",desc:"Endurance + strength combo. Final lean push.",target:"~196–200 lbs",color:"#ff375f",maxWeek:16},
+  {weeks:"Weeks 17–24",name:"Phase 5: Maintain & Cut",desc:"Sustain muscle, keep burning fat to goal weight.",target:"190–194 lbs",color:"#30d158",maxWeek:24},
+  {weeks:"Weeks 25–30",name:"Phase 6: Goal Achieved",desc:"Hit 190 lbs / 12% BF. Switch to maintenance plan.",target:"190 lbs · 12% BF 🏆",color:"#ffd60a",maxWeek:30},
+];
+
+// State
+let state = JSON.parse(localStorage.getItem('mbState') || 'null') || {
+  selectedDay: 0,
+  expanded: null,
+  completed: {},
+  weight: 220,
+  bf: 22,
+  week: 1,
+  tab: 'workout'
+};
+
+function save() { localStorage.setItem('mbState', JSON.stringify(state)); }
+
+function switchTab(tab) {
+  state.tab = tab;
+  save();
+  ['workout','progress','roadmap'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t === tab ? 'block' : 'none';
+    document.querySelectorAll('.tab')[['workout','progress','roadmap'].indexOf(t)].classList.toggle('active', t === tab);
+    document.querySelectorAll('.nav-btn')[['workout','progress','roadmap'].indexOf(t)].classList.toggle('active', t === tab);
+  });
+  if (tab === 'progress') renderProgress();
+  if (tab === 'roadmap') renderRoadmap();
+}
+
+function renderDaySelector() {
+  const el = document.getElementById('day-scroll');
+  el.innerHTML = PLAN.map((d,i) => `
+    <button class="day-btn ${i === state.selectedDay ? 'active' : ''} ${d.label === 'Rest Day' ? 'rest' : ''}"
+      onclick="selectDay(${i})">
+      <span class="day-btn-num">${d.num}</span>
+      <span>${d.label === 'Rest Day' ? '😴' : d.focus.split(' ')[0]}</span>
+    </button>
+  `).join('');
+}
+
+function renderDay() {
+  const d = PLAN[state.selectedDay];
+  const completedCount = d.exercises.filter((_,i) => state.completed[`${state.selectedDay}-${i}`]).length;
+  const pct = d.exercises.length > 0 ? (completedCount / d.exercises.length) * 100 : 0;
+
+  document.getElementById('day-hero').dataset.dayNum = d.num;
+  document.getElementById('day-label').textContent = 'Phase 1 · Foundation';
+  document.getElementById('day-title').textContent = `${d.day}: ${d.label}`;
+  document.getElementById('day-focus').textContent = d.focus;
+  document.getElementById('day-duration').textContent = d.duration;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${completedCount} of ${d.exercises.length} exercises done`;
+
+  const banner = document.getElementById('bottom-banner');
+  banner.textContent = pct === 100 ? '🔥 Done! Quiet and effective. Great work.'
+    : pct > 0 ? `💪 Keep going — ${d.exercises.length - completedCount} left!`
+    : '😴 Quiet mode — no jumping, no stomping, all gains.';
+
+  document.getElementById('ex-list').innerHTML = d.exercises.map((ex,i) => {
+    const key = `${state.selectedDay}-${i}`;
+    const done = !!state.completed[key];
+    const expanded = state.expanded === i;
+    return `
+      <div class="ex-card ${done?'done':''} ${expanded?'expanded':''}" id="ex-${i}">
+        <div class="ex-row" onclick="toggleExpand(${i})">
+          <button class="check-btn ${done?'checked':''}" onclick="event.stopPropagation();toggleDone(${i})">${done?'✓':''}</button>
+          <div class="ex-info">
+            <div class="ex-name ${done?'done':''}">${ex.name}</div>
+            <div class="ex-muscle">${ex.muscles}</div>
+          </div>
+          <div class="ex-sets">
+            ${ex.sets ? `<div class="ex-sets-val">${ex.sets}×${ex.reps}</div>` : `<div class="ex-sets-val">${ex.reps}</div>`}
+            ${ex.rest !== '—' ? `<div class="ex-rest">Rest ${ex.rest}</div>` : ''}
+          </div>
+          <span class="ex-chevron ${expanded?'open':''}">▼</span>
+        </div>
+        <div class="ex-desc ${expanded?'show':''}">${ex.desc}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectDay(i) {
+  state.selectedDay = i;
+  state.expanded = null;
+  save();
+  renderDaySelector();
+  renderDay();
+}
+
+function toggleDone(i) {
+  const key = `${state.selectedDay}-${i}`;
+  state.completed[key] = !state.completed[key];
+  save();
+  renderDay();
+}
+
+function toggleExpand(i) {
+  state.expanded = state.expanded === i ? null : i;
+  save();
+  renderDay();
+}
+
+function renderProgress() {
+  const w = parseFloat(document.getElementById('inp-weight').value) || state.weight;
+  const bf = parseFloat(document.getElementById('inp-bf').value) || state.bf;
+  const week = parseInt(document.getElementById('inp-week').value) || state.week;
+
+  const wPct = Math.min(100, Math.max(0, ((220-w)/(220-190))*100));
+  const bPct = Math.min(100, Math.max(0, ((22-bf)/(22-12))*100));
+
+  document.getElementById('goal-bars').innerHTML = [
+    {label:'Weight Loss',cur:w,goal:190,start:220,pct:wPct,unit:'lbs',lost:(220-w).toFixed(1),toGo:(w-190).toFixed(1),color:'#ff5c1a'},
+    {label:'Body Fat',cur:bf,goal:12,start:22,pct:bPct,unit:'%',lost:(22-bf).toFixed(1),toGo:(bf-12).toFixed(1),color:'#9c6af2'},
+  ].map(m => `
+    <div class="goal-bar-wrap">
+      <div class="goal-bar-header">
+        <span class="goal-bar-label">${m.label}</span>
+        <span class="goal-bar-pct">${Math.round(m.pct)}%</span>
+      </div>
+      <div class="goal-bar-track">
+        <div class="goal-bar-fill" style="width:${m.pct}%;background:${m.color}"></div>
+      </div>
+      <div class="goal-bar-sub">
+        <span>Lost: <strong style="color:#30d158">${Math.max(0,m.lost)}${m.unit}</strong></span>
+        <span>${m.cur}${m.unit} → ${m.goal}${m.unit}</span>
+        <span>To go: ${Math.max(0,m.toGo)}${m.unit}</span>
+      </div>
+    </div>
+  `).join('');
+
+  const targetW = Math.round((220 - (30/30)*week) * 10) / 10;
+  const onTrack = w <= targetW + 1.5;
+  const badge = document.getElementById('on-track-badge');
+  badge.className = `on-track ${onTrack?'good':'behind'}`;
+  badge.textContent = onTrack ? '✓ On Pace' : '▲ Behind Pace';
+
+  document.getElementById('phase-badge').textContent = `Phase 1 · Week ${week}`;
+}
+
+function updateProgress() {
+  state.weight = parseFloat(document.getElementById('inp-weight').value) || state.weight;
+  state.bf = parseFloat(document.getElementById('inp-bf').value) || state.bf;
+  state.week = parseInt(document.getElementById('inp-week').value) || state.week;
+  save();
+  renderProgress();
+}
+
+function renderRoadmap() {
+  document.getElementById('roadmap-cards').innerHTML = ROADMAP.map(r => {
+    const isActive = state.week <= r.maxWeek && state.week > (r.maxWeek - 4 <= 0 ? 0 : r.maxWeek - (r.maxWeek <= 8 ? 4 : r.maxWeek <= 16 ? 4 : r.maxWeek <= 24 ? 8 : 6));
+    return `
+      <div class="phase-card ${isActive?'active-phase':''}" style="border-left: 3px solid ${r.color}40;">
+        ${isActive ? '<div class="you-are-here">← You Are Here</div>' : ''}
+        <div class="phase-weeks">${r.weeks}</div>
+        <div class="phase-name" style="color:${r.color}">${r.name}</div>
+        <div class="phase-desc">${r.desc}</div>
+        <div class="phase-target" style="color:${r.color}">Target: ${r.target}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Init
+document.getElementById('inp-weight').value = state.weight;
+document.getElementById('inp-bf').value = state.bf;
+document.getElementById('inp-week').value = state.week;
+
+renderDaySelector();
+renderDay();
+switchTab(state.tab);
+
+// Service Worker registration
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
